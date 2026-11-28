@@ -453,14 +453,26 @@ model ExternalCalendarEvent {
 }
 
 model WaitlistEntry {
-  id         String   @id @default(cuid())
-  type       String   // "CUSTOMER" | "PROVIDER"
-  name       String
-  email      String
-  phone      String?
-  categories String[] // ProviderCategory values, only for providers
-  message    String?
-  created_at DateTime @default(now())
+  id                String   @id @default(cuid())
+  type              String   // "CUSTOMER" | "PROVIDER"
+  name              String
+  email             String
+  phone             String?
+  company_name      String?  // Bedrijfsnaam (dienstverleners)
+  city              String?  // Gemeente / regio
+  website           String?  // Website of social media
+  categories        String[] // ProviderCategory values, only for providers
+  message           String?
+  status            String   @default("NEW") // NEW | CONTACTED | INTERESTED | ONBOARDED | NOT_INTERESTED
+  admin_notes       String?
+  source            String?  // ref / utm_source of handmatig toegevoegd
+  marketing_consent Boolean  @default(false)
+  created_at        DateTime @default(now())
+  updated_at        DateTime @default(now()) @updatedAt
 
+  @@index([email])
+  @@index([type])
+  @@index([status])
+  @@index([created_at])
   @@map("waitlist_entries")
 }

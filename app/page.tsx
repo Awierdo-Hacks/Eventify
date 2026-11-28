@@ -196,6 +196,12 @@ export default function Home() {
                 </Button>
               </Link>
             </div>
+            <p className="mt-6 text-gray-600">
+              Ben je dienstverlener?{' '}
+              <Link href="/waitlist?type=dienstverlener" className="font-semibold text-purple-700 hover:underline">
+                Schrijf je bedrijf gratis in op de wachtlijst →
+              </Link>
+            </p>
           </motion.div>
         </Container>
       </Section>

@@ -30,8 +30,16 @@ export type WaitlistEntryMinAggregateOutputType = {
   name: string | null
   email: string | null
   phone: string | null
+  company_name: string | null
+  city: string | null
+  website: string | null
   message: string | null
+  status: string | null
+  admin_notes: string | null
+  source: string | null
+  marketing_consent: boolean | null
   created_at: Date | null
+  updated_at: Date | null
 }
 
 export type WaitlistEntryMaxAggregateOutputType = {
@@ -40,8 +48,16 @@ export type WaitlistEntryMaxAggregateOutputType = {
   name: string | null
   email: string | null
   phone: string | null
+  company_name: string | null
+  city: string | null
+  website: string | null
   message: string | null
+  status: string | null
+  admin_notes: string | null
+  source: string | null
+  marketing_consent: boolean | null
   created_at: Date | null
+  updated_at: Date | null
 }
 
 export type WaitlistEntryCountAggregateOutputType = {
@@ -50,9 +66,17 @@ export type WaitlistEntryCountAggregateOutputType = {
   name: number
   email: number
   phone: number
+  company_name: number
+  city: number
+  website: number
   categories: number
   message: number
+  status: number
+  admin_notes: number
+  source: number
+  marketing_consent: number
   created_at: number
+  updated_at: number
   _all: number
 }
 
@@ -63,8 +87,16 @@ export type WaitlistEntryMinAggregateInputType = {
   name?: true
   email?: true
   phone?: true
+  company_name?: true
+  city?: true
+  website?: true
   message?: true
+  status?: true
+  admin_notes?: true
+  source?: true
+  marketing_consent?: true
   created_at?: true
+  updated_at?: true
 }
 
 export type WaitlistEntryMaxAggregateInputType = {
@@ -73,8 +105,16 @@ export type WaitlistEntryMaxAggregateInputType = {
   name?: true
   email?: true
   phone?: true
+  company_name?: true
+  city?: true
+  website?: true
   message?: true
+  status?: true
+  admin_notes?: true
+  source?: true
+  marketing_consent?: true
   created_at?: true
+  updated_at?: true
 }
 
 export type WaitlistEntryCountAggregateInputType = {
@@ -83,9 +123,17 @@ export type WaitlistEntryCountAggregateInputType = {
   name?: true
   email?: true
   phone?: true
+  company_name?: true
+  city?: true
+  website?: true
   categories?: true
   message?: true
+  status?: true
+  admin_notes?: true
+  source?: true
+  marketing_consent?: true
   created_at?: true
+  updated_at?: true
   _all?: true
 }
 
@@ -167,9 +215,17 @@ export type WaitlistEntryGroupByOutputType = {
   name: string
   email: string
   phone: string | null
+  company_name: string | null
+  city: string | null
+  website: string | null
   categories: string[]
   message: string | null
+  status: string
+  admin_notes: string | null
+  source: string | null
+  marketing_consent: boolean
   created_at: Date
+  updated_at: Date
   _count: WaitlistEntryCountAggregateOutputType | null
   _min: WaitlistEntryMinAggregateOutputType | null
   _max: WaitlistEntryMaxAggregateOutputType | null
@@ -199,9 +255,17 @@ export type WaitlistEntryWhereInput = {
   name?: Prisma.StringFilter<"WaitlistEntry"> | string
   email?: Prisma.StringFilter<"WaitlistEntry"> | string
   phone?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  company_name?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  city?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  website?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
   categories?: Prisma.StringNullableListFilter<"WaitlistEntry">
   message?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  status?: Prisma.StringFilter<"WaitlistEntry"> | string
+  admin_notes?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  source?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  marketing_consent?: Prisma.BoolFilter<"WaitlistEntry"> | boolean
   created_at?: Prisma.DateTimeFilter<"WaitlistEntry"> | Date | string
+  updated_at?: Prisma.DateTimeFilter<"WaitlistEntry"> | Date | string
 }
 
 export type WaitlistEntryOrderByWithRelationInput = {
@@ -210,9 +274,17 @@ export type WaitlistEntryOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  company_name?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  website?: Prisma.SortOrderInput | Prisma.SortOrder
   categories?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
+  admin_notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrderInput | Prisma.SortOrder
+  marketing_consent?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type WaitlistEntryWhereUniqueInput = Prisma.AtLeast<{
@@ -224,9 +296,17 @@ export type WaitlistEntryWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"WaitlistEntry"> | string
   email?: Prisma.StringFilter<"WaitlistEntry"> | string
   phone?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  company_name?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  city?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  website?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
   categories?: Prisma.StringNullableListFilter<"WaitlistEntry">
   message?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  status?: Prisma.StringFilter<"WaitlistEntry"> | string
+  admin_notes?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  source?: Prisma.StringNullableFilter<"WaitlistEntry"> | string | null
+  marketing_consent?: Prisma.BoolFilter<"WaitlistEntry"> | boolean
   created_at?: Prisma.DateTimeFilter<"WaitlistEntry"> | Date | string
+  updated_at?: Prisma.DateTimeFilter<"WaitlistEntry"> | Date | string
 }, "id">
 
 export type WaitlistEntryOrderByWithAggregationInput = {
@@ -235,9 +315,17 @@ export type WaitlistEntryOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
+  company_name?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  website?: Prisma.SortOrderInput | Prisma.SortOrder
   categories?: Prisma.SortOrder
   message?: Prisma.SortOrderInput | Prisma.SortOrder
+  status?: Prisma.SortOrder
+  admin_notes?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrderInput | Prisma.SortOrder
+  marketing_consent?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
   _count?: Prisma.WaitlistEntryCountOrderByAggregateInput
   _max?: Prisma.WaitlistEntryMaxOrderByAggregateInput
   _min?: Prisma.WaitlistEntryMinOrderByAggregateInput
@@ -252,9 +340,17 @@ export type WaitlistEntryScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"WaitlistEntry"> | string
   email?: Prisma.StringWithAggregatesFilter<"WaitlistEntry"> | string
   phone?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
+  company_name?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
+  website?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
   categories?: Prisma.StringNullableListFilter<"WaitlistEntry">
   message?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
+  status?: Prisma.StringWithAggregatesFilter<"WaitlistEntry"> | string
+  admin_notes?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
+  source?: Prisma.StringNullableWithAggregatesFilter<"WaitlistEntry"> | string | null
+  marketing_consent?: Prisma.BoolWithAggregatesFilter<"WaitlistEntry"> | boolean
   created_at?: Prisma.DateTimeWithAggregatesFilter<"WaitlistEntry"> | Date | string
+  updated_at?: Prisma.DateTimeWithAggregatesFilter<"WaitlistEntry"> | Date | string
 }
 
 export type WaitlistEntryCreateInput = {
@@ -263,9 +359,17 @@ export type WaitlistEntryCreateInput = {
   name: string
   email: string
   phone?: string | null
+  company_name?: string | null
+  city?: string | null
+  website?: string | null
   categories?: Prisma.WaitlistEntryCreatecategoriesInput | string[]
   message?: string | null
+  status?: string
+  admin_notes?: string | null
+  source?: string | null
+  marketing_consent?: boolean
   created_at?: Date | string
+  updated_at?: Date | string
 }
 
 export type WaitlistEntryUncheckedCreateInput = {
@@ -274,9 +378,17 @@ export type WaitlistEntryUncheckedCreateInput = {
   name: string
   email: string
   phone?: string | null
+  company_name?: string | null
+  city?: string | null
+  website?: string | null
   categories?: Prisma.WaitlistEntryCreatecategoriesInput | string[]
   message?: string | null
+  status?: string
+  admin_notes?: string | null
+  source?: string | null
+  marketing_consent?: boolean
   created_at?: Date | string
+  updated_at?: Date | string
 }
 
 export type WaitlistEntryUpdateInput = {
@@ -285,9 +397,17 @@ export type WaitlistEntryUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categories?: Prisma.WaitlistEntryUpdatecategoriesInput | string[]
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  admin_notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  marketing_consent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type WaitlistEntryUncheckedUpdateInput = {
@@ -296,9 +416,17 @@ export type WaitlistEntryUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categories?: Prisma.WaitlistEntryUpdatecategoriesInput | string[]
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  admin_notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  marketing_consent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type WaitlistEntryCreateManyInput = {
@@ -307,9 +435,17 @@ export type WaitlistEntryCreateManyInput = {
   name: string
   email: string
   phone?: string | null
+  company_name?: string | null
+  city?: string | null
+  website?: string | null
   categories?: Prisma.WaitlistEntryCreatecategoriesInput | string[]
   message?: string | null
+  status?: string
+  admin_notes?: string | null
+  source?: string | null
+  marketing_consent?: boolean
   created_at?: Date | string
+  updated_at?: Date | string
 }
 
 export type WaitlistEntryUpdateManyMutationInput = {
@@ -318,9 +454,17 @@ export type WaitlistEntryUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categories?: Prisma.WaitlistEntryUpdatecategoriesInput | string[]
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  admin_notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  marketing_consent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type WaitlistEntryUncheckedUpdateManyInput = {
@@ -329,9 +473,17 @@ export type WaitlistEntryUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   email?: Prisma.StringFieldUpdateOperationsInput | string
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  company_name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  website?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   categories?: Prisma.WaitlistEntryUpdatecategoriesInput | string[]
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  admin_notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  source?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  marketing_consent?: Prisma.BoolFieldUpdateOperationsInput | boolean
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type WaitlistEntryCountOrderByAggregateInput = {
@@ -340,9 +492,17 @@ export type WaitlistEntryCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  company_name?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  website?: Prisma.SortOrder
   categories?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  admin_notes?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  marketing_consent?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type WaitlistEntryMaxOrderByAggregateInput = {
@@ -351,8 +511,16 @@ export type WaitlistEntryMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  company_name?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  website?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  admin_notes?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  marketing_consent?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type WaitlistEntryMinOrderByAggregateInput = {
@@ -361,8 +529,16 @@ export type WaitlistEntryMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   email?: Prisma.SortOrder
   phone?: Prisma.SortOrder
+  company_name?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  website?: Prisma.SortOrder
   message?: Prisma.SortOrder
+  status?: Prisma.SortOrder
+  admin_notes?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  marketing_consent?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
+  updated_at?: Prisma.SortOrder
 }
 
 export type WaitlistEntryCreatecategoriesInput = {
@@ -382,9 +558,17 @@ export type WaitlistEntrySelect<ExtArgs extends runtime.Types.Extensions.Interna
   name?: boolean
   email?: boolean
   phone?: boolean
+  company_name?: boolean
+  city?: boolean
+  website?: boolean
   categories?: boolean
   message?: boolean
+  status?: boolean
+  admin_notes?: boolean
+  source?: boolean
+  marketing_consent?: boolean
   created_at?: boolean
+  updated_at?: boolean
 }, ExtArgs["result"]["waitlistEntry"]>
 
 export type WaitlistEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -393,9 +577,17 @@ export type WaitlistEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types
   name?: boolean
   email?: boolean
   phone?: boolean
+  company_name?: boolean
+  city?: boolean
+  website?: boolean
   categories?: boolean
   message?: boolean
+  status?: boolean
+  admin_notes?: boolean
+  source?: boolean
+  marketing_consent?: boolean
   created_at?: boolean
+  updated_at?: boolean
 }, ExtArgs["result"]["waitlistEntry"]>
 
 export type WaitlistEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -404,9 +596,17 @@ export type WaitlistEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   name?: boolean
   email?: boolean
   phone?: boolean
+  company_name?: boolean
+  city?: boolean
+  website?: boolean
   categories?: boolean
   message?: boolean
+  status?: boolean
+  admin_notes?: boolean
+  source?: boolean
+  marketing_consent?: boolean
   created_at?: boolean
+  updated_at?: boolean
 }, ExtArgs["result"]["waitlistEntry"]>
 
 export type WaitlistEntrySelectScalar = {
@@ -415,12 +615,20 @@ export type WaitlistEntrySelectScalar = {
   name?: boolean
   email?: boolean
   phone?: boolean
+  company_name?: boolean
+  city?: boolean
+  website?: boolean
   categories?: boolean
   message?: boolean
+  status?: boolean
+  admin_notes?: boolean
+  source?: boolean
+  marketing_consent?: boolean
   created_at?: boolean
+  updated_at?: boolean
 }
 
-export type WaitlistEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "name" | "email" | "phone" | "categories" | "message" | "created_at", ExtArgs["result"]["waitlistEntry"]>
+export type WaitlistEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "type" | "name" | "email" | "phone" | "company_name" | "city" | "website" | "categories" | "message" | "status" | "admin_notes" | "source" | "marketing_consent" | "created_at" | "updated_at", ExtArgs["result"]["waitlistEntry"]>
 
 export type $WaitlistEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WaitlistEntry"
@@ -431,9 +639,17 @@ export type $WaitlistEntryPayload<ExtArgs extends runtime.Types.Extensions.Inter
     name: string
     email: string
     phone: string | null
+    company_name: string | null
+    city: string | null
+    website: string | null
     categories: string[]
     message: string | null
+    status: string
+    admin_notes: string | null
+    source: string | null
+    marketing_consent: boolean
     created_at: Date
+    updated_at: Date
   }, ExtArgs["result"]["waitlistEntry"]>
   composites: {}
 }
@@ -862,9 +1078,17 @@ export interface WaitlistEntryFieldRefs {
   readonly name: Prisma.FieldRef<"WaitlistEntry", 'String'>
   readonly email: Prisma.FieldRef<"WaitlistEntry", 'String'>
   readonly phone: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly company_name: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly city: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly website: Prisma.FieldRef<"WaitlistEntry", 'String'>
   readonly categories: Prisma.FieldRef<"WaitlistEntry", 'String[]'>
   readonly message: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly status: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly admin_notes: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly source: Prisma.FieldRef<"WaitlistEntry", 'String'>
+  readonly marketing_consent: Prisma.FieldRef<"WaitlistEntry", 'Boolean'>
   readonly created_at: Prisma.FieldRef<"WaitlistEntry", 'DateTime'>
+  readonly updated_at: Prisma.FieldRef<"WaitlistEntry", 'DateTime'>
 }
     
 

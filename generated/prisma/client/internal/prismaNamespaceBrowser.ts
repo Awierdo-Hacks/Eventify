@@ -356,9 +356,17 @@ export const WaitlistEntryScalarFieldEnum = {
   name: 'name',
   email: 'email',
   phone: 'phone',
+  company_name: 'company_name',
+  city: 'city',
+  website: 'website',
   categories: 'categories',
   message: 'message',
-  created_at: 'created_at'
+  status: 'status',
+  admin_notes: 'admin_notes',
+  source: 'source',
+  marketing_consent: 'marketing_consent',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
 } as const
 
 export type WaitlistEntryScalarFieldEnum = (typeof WaitlistEntryScalarFieldEnum)[keyof typeof WaitlistEntryScalarFieldEnum]
