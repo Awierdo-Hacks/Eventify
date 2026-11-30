@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/ui/logo';
 import { hasWaitlistSession } from '@/features/waitlist/access';
-import { getWaitlistEntries } from '@/features/waitlist/queries';
+import { getWaitlistBackups, getWaitlistEntries } from '@/features/waitlist/queries';
 import { WaitlistDashboard } from '@/features/waitlist/waitlist-dashboard';
 import { WaitlistLoginForm } from '@/features/waitlist/waitlist-login-form';
 
@@ -16,7 +16,9 @@ export const metadata: Metadata = {
 /** Waitlist overview for the separate waitlist account (ZAID). */
 export default async function WaitlistManagementPage() {
   const signedIn = await hasWaitlistSession();
-  const entries = signedIn ? await getWaitlistEntries() : [];
+  const [entries, backups] = signedIn
+    ? await Promise.all([getWaitlistEntries(), getWaitlistBackups()])
+    : [[], []];
 
   return (
     <div className="min-h-dvh bg-ink-50">
@@ -32,7 +34,7 @@ export default async function WaitlistManagementPage() {
       </header>
       <main id="inhoud" className="container-page py-8 sm:py-10">
         {signedIn ? (
-          <WaitlistDashboard entries={entries} standalone />
+          <WaitlistDashboard entries={entries} backups={backups} standalone />
         ) : (
           <div className="py-8 sm:py-16">
             <WaitlistLoginForm />

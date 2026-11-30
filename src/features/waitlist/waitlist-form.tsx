@@ -2,11 +2,11 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Check, CheckCircle2, Copy } from 'lucide-react';
+import { Award, Check, CheckCircle2, Copy } from 'lucide-react';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Field, fieldProps } from '@/components/ui/field';
-import { Input, Textarea } from '@/components/ui/input';
+import { Checkbox, Input, Textarea } from '@/components/ui/input';
 import { useAction } from '@/hooks/use-action';
 import { cn } from '@/lib/utils';
 import { joinWaitlistAction } from '@/features/waitlist/actions';
@@ -21,18 +21,33 @@ interface WaitlistFormProps {
   initialType?: WaitlistType | null;
   /** Where the visitor came from (?ref= / utm_source), stored with the entry. */
   source?: string | null;
+  /** Whether earlybird places were still free when the page loaded. */
+  earlybirdOpen?: boolean;
 }
 
-function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) {
+interface Done {
+  name: string;
+  earlybird: boolean;
+  position: number | null;
+  code: string | null;
+}
+
+function WaitlistForm({
+  initialType = null,
+  source = null,
+  earlybirdOpen = false,
+}: WaitlistFormProps) {
   const [type, setType] = React.useState<WaitlistType | null>(initialType);
   const [categories, setCategories] = React.useState<string[]>([]);
-  const [done, setDone] = React.useState<null | { name: string; alreadyRegistered: boolean }>(null);
+  const [done, setDone] = React.useState<Done | null>(null);
   const formRef = React.useRef<HTMLFormElement>(null);
   const submittedName = React.useRef('');
 
   const { run, pending, error, fieldErrors, clearErrors } = useAction(joinWaitlistAction, {
-    onSuccess: (data) =>
-      setDone({ name: submittedName.current, alreadyRegistered: data.alreadyRegistered }),
+    onSuccess: (data) => {
+      setDone({ name: submittedName.current, ...data });
+      formRef.current?.closest('section, div')?.scrollIntoView({ block: 'start' });
+    },
     toastError: false,
   });
 
@@ -46,7 +61,7 @@ function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) 
   }, [fieldErrors]);
 
   if (done) {
-    return <WaitlistSuccess type={type ?? 'CUSTOMER'} {...done} />;
+    return <WaitlistSuccess type={type ?? 'CUSTOMER'} earlybirdWasOpen={earlybirdOpen} {...done} />;
   }
 
   const isProvider = type === 'PROVIDER';
@@ -72,6 +87,7 @@ function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) 
       website: value('website'),
       message: value('message'),
       hp_field: value('hp_field'),
+      consent: form.get('consent') === 'on',
       categories,
       source: source ?? undefined,
     });
@@ -151,7 +167,12 @@ function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) 
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Telefoonnummer" htmlFor="phone" optional error={fieldErrors.phone}>
+            <Field
+              label="Telefoonnummer"
+              htmlFor="phone"
+              optional={!isProvider}
+              error={fieldErrors.phone}
+            >
               <Input
                 {...fieldProps('phone', fieldErrors.phone)}
                 type="tel"
@@ -161,12 +182,7 @@ function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) 
                 maxLength={30}
               />
             </Field>
-            <Field
-              label={isProvider ? 'Gemeente of regio' : 'Gemeente'}
-              htmlFor="city"
-              optional
-              error={fieldErrors.city}
-            >
+            <Field label="Gemeente" htmlFor="city" optional={!isProvider} error={fieldErrors.city}>
               <Input
                 {...fieldProps('city', fieldErrors.city)}
                 autoComplete="address-level2"
@@ -256,18 +272,45 @@ function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) 
             </label>
           </div>
 
+          <div id="consent-group">
+            <label className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-ink-700">
+              <Checkbox
+                id="consent"
+                name="consent"
+                className="mt-0.5"
+                aria-invalid={fieldErrors.consent ? true : undefined}
+                aria-describedby={fieldErrors.consent ? 'consent-error' : undefined}
+              />
+              <span>
+                Ik ga akkoord dat Eventiphy mij contacteert over de lancering. Lees onze{' '}
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="font-semibold text-brand-700 underline underline-offset-2"
+                >
+                  privacyverklaring
+                </Link>
+                .
+              </span>
+            </label>
+            {fieldErrors.consent && (
+              <p
+                id="consent-error"
+                role="alert"
+                className="mt-2 text-sm font-medium text-danger-700"
+              >
+                {fieldErrors.consent}
+              </p>
+            )}
+          </div>
+
           {error && Object.keys(fieldErrors).length === 0 && <Alert tone="danger">{error}</Alert>}
 
           <Button type="submit" size="lg" className="w-full" loading={pending}>
             {isProvider ? 'Schrijf mijn bedrijf in' : 'Zet me op de wachtlijst'}
           </Button>
           <p className="text-center text-xs leading-relaxed text-ink-500">
-            Gratis en vrijblijvend. We gebruiken je gegevens alleen om je op de hoogte te houden
-            over Eventiphy. Lees onze{' '}
-            <Link href="/privacy" className="font-semibold underline underline-offset-2">
-              privacyverklaring
-            </Link>
-            .
+            Gratis en vrijblijvend.
           </p>
         </>
       )}
@@ -278,17 +321,29 @@ function WaitlistForm({ initialType = null, source = null }: WaitlistFormProps) 
 function WaitlistSuccess({
   type,
   name,
-  alreadyRegistered,
-}: {
-  type: WaitlistType;
-  name: string;
-  alreadyRegistered: boolean;
-}) {
-  const [copied, setCopied] = React.useState(false);
+  earlybird,
+  position,
+  code,
+  earlybirdWasOpen,
+}: Done & { type: WaitlistType; earlybirdWasOpen: boolean }) {
+  const [copied, setCopied] = React.useState<'code' | 'link' | null>(null);
   const isProvider = type === 'PROVIDER';
   const firstName = name.trim().split(/\s+/)[0] ?? '';
   const shareUrl = () =>
     `${window.location.origin}/waitlist${isProvider ? '?type=dienstverlener' : ''}`;
+
+  const flash = (what: 'code' | 'link') => {
+    setCopied(what);
+    setTimeout(() => setCopied(null), 2000);
+  };
+  const copy = async (text: string, what: 'code' | 'link') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      flash(what);
+    } catch {
+      /* clipboard not available */
+    }
+  };
 
   const shareText = isProvider
     ? 'Ik heb mijn zaak ingeschreven op Eventiphy, het platform voor events. Doe jij ook mee?'
@@ -306,32 +361,47 @@ function WaitlistSuccess({
         'Uitschrijven kan altijd, met een berichtje naar ons.',
       ];
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl());
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* clipboard not available */
-    }
-  };
-
   return (
     <div role="status" className="py-2">
-      <div className="flex flex-col items-center text-center">
-        <span className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-700">
-          <CheckCircle2 className="size-7" aria-hidden />
-        </span>
-        <h2 className="mt-4 text-xl font-bold text-ink-950">
-          {alreadyRegistered ? 'Je stond er al op' : 'Je staat op de lijst'}
-          {firstName && `, ${firstName}`}!
-        </h2>
-        <p className="mt-2 max-w-sm text-ink-600">
-          {alreadyRegistered
-            ? 'We hebben je gegevens bijgewerkt. Je hoeft verder niets te doen.'
-            : 'Bedankt voor je inschrijving.'}
-        </p>
-      </div>
+      {earlybird && position !== null && code ? (
+        <div className="text-center">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-full bg-brand-gradient text-white">
+            <Award className="size-7" aria-hidden />
+          </span>
+          <h2 className="mt-4 text-2xl font-extrabold text-ink-950">
+            Welkom, founding partner #{position}!
+          </h2>
+          <p className="mt-2 text-ink-600">Jouw earlybird-code is</p>
+          <p
+            className="mx-auto mt-3 w-fit select-all rounded-xl border-2 border-dashed border-brand-300 bg-brand-50 px-6 py-3 font-mono text-4xl font-bold tracking-[0.3em] text-brand-800 sm:text-5xl"
+            aria-label={`Code ${code.split('').join(' ')}`}
+          >
+            {code}
+          </p>
+          <Button className="mt-4" onClick={() => copy(code, 'code')}>
+            {copied === 'code' ? <Check aria-hidden /> : <Copy aria-hidden />}
+            {copied === 'code' ? 'Code gekopieerd' : 'Kopieer code'}
+          </Button>
+          <p className="mx-auto mt-4 max-w-sm text-sm text-ink-700">
+            <strong>Bewaar deze code goed:</strong> je hebt ze nodig om je gratis premium te
+            activeren.
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center text-center">
+          <span className="flex size-14 items-center justify-center rounded-full bg-success-100 text-success-700">
+            <CheckCircle2 className="size-7" aria-hidden />
+          </span>
+          <h2 className="mt-4 text-xl font-bold text-ink-950">
+            Je staat op de lijst{firstName && `, ${firstName}`}!
+          </h2>
+          <p className="mt-2 max-w-sm text-ink-600">
+            {isProvider && earlybirdWasOpen
+              ? 'De earlybird-plaatsen zijn intussen volzet, maar je staat wel op de wachtlijst.'
+              : 'Bedankt voor je inschrijving.'}
+          </p>
+        </div>
+      )}
 
       <div className="mt-6 rounded-xl bg-ink-50 p-4 sm:p-5">
         <p className="font-bold text-ink-950">Wat gebeurt er nu?</p>
@@ -364,9 +434,9 @@ function WaitlistSuccess({
           >
             Delen via WhatsApp
           </Button>
-          <Button variant="outline" onClick={copy}>
-            {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-            {copied ? 'Link gekopieerd' : 'Kopieer link'}
+          <Button variant="outline" onClick={() => copy(shareUrl(), 'link')}>
+            {copied === 'link' ? <Check aria-hidden /> : <Copy aria-hidden />}
+            {copied === 'link' ? 'Link gekopieerd' : 'Kopieer link'}
           </Button>
         </div>
       </div>

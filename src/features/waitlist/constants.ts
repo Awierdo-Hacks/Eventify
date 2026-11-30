@@ -6,6 +6,9 @@ export const WAITLIST_CATEGORIES = CATEGORIES.map((category) => ({
   label: category.label,
 }));
 
+/** Number of earlybird ("founding partner") places for providers. */
+export const EARLYBIRD_LIMIT = 100;
+
 export const WAITLIST_STATUSES = [
   { value: 'NEW', label: 'Nieuw', tone: 'info' },
   { value: 'CONTACTED', label: 'Gecontacteerd', tone: 'warning' },
@@ -41,5 +44,17 @@ export interface WaitlistEntryView {
   status: WaitlistStatus;
   admin_notes: string | null;
   source: string | null;
+  earlybird: boolean;
+  earlybird_position: number | null;
+  earlybird_code: string | null;
+  consent_at: string | null;
   created_at: string;
+}
+
+/** A daily backup as listed in the overview (the data itself is downloaded). */
+export interface WaitlistBackupView {
+  id: string;
+  created_at: string;
+  entry_count: number;
+  offsite: boolean;
 }

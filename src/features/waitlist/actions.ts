@@ -11,7 +11,13 @@ import {
   startWaitlistSession,
   verifyWaitlistCredentials,
 } from '@/features/waitlist/access';
+import { backupWaitlist } from '@/features/waitlist/backup';
 import { STATUS_VALUES, WAITLIST_CATEGORIES } from '@/features/waitlist/constants';
+import {
+  createWaitlistEntry,
+  DuplicateEmailError,
+  type SignupResult,
+} from '@/features/waitlist/signup';
 
 const categoryValues = WAITLIST_CATEGORIES.map((category) => category.value);
 
@@ -43,6 +49,7 @@ const entrySchema = z
     categories: z.array(z.string()).max(20).default([]),
     message: z.string().trim().max(1000, 'Houd je bericht onder de 1000 tekens.').optional(),
     source: optionalText(80),
+    consent: z.boolean().optional(),
   })
   .refine((data) => data.type !== 'PROVIDER' || Boolean(data.company_name), {
     path: ['company_name'],
@@ -52,6 +59,20 @@ const entrySchema = z
     path: ['categories'],
     message: 'Kies minstens één dienst.',
   });
+
+/** The public form asks a little more than the admin's "add" dialog. */
+const publicSchema = entrySchema.superRefine((data, ctx) => {
+  if (data.type === 'PROVIDER' && !data.phone)
+    ctx.addIssue({ code: 'custom', path: ['phone'], message: 'Vul je telefoonnummer in.' });
+  if (data.type === 'PROVIDER' && !data.city)
+    ctx.addIssue({ code: 'custom', path: ['city'], message: 'Vul je gemeente in.' });
+  if (data.consent !== true)
+    ctx.addIssue({
+      code: 'custom',
+      path: ['consent'],
+      message: 'Vink aan dat we je mogen contacteren over de lancering.',
+    });
+});
 
 export type WaitlistInput = z.input<typeof entrySchema> & {
   /** Honeypot: real visitors never fill this in. */
@@ -72,54 +93,14 @@ function toRecord(data: Entry) {
     website: isProvider ? data.website : null,
     categories: isProvider ? data.categories.filter((value) => categoryValues.includes(value)) : [],
     message: data.message || null,
+    source: data.source,
   };
 }
 
-/**
- * Saves a sign-up. A repeat sign-up with the same e-mail address updates the
- * existing entry (keeping what was already known and the follow-up status)
- * instead of creating a duplicate.
- */
-async function saveEntry(
-  data: Entry,
-  extra: { source?: string | null; status?: string; admin_notes?: string | null } = {}
-): Promise<{ alreadyRegistered: boolean }> {
-  const record = toRecord(data);
-  const existing = await db.waitlistEntry.findFirst({
-    where: { email: record.email },
-    orderBy: { created_at: 'asc' },
-  });
-
-  if (existing) {
-    await db.waitlistEntry.update({
-      where: { id: existing.id },
-      data: {
-        type: record.type,
-        name: record.name,
-        phone: record.phone ?? existing.phone,
-        company_name: record.company_name ?? existing.company_name,
-        city: record.city ?? existing.city,
-        website: record.website ?? existing.website,
-        categories: [...new Set([...existing.categories, ...record.categories])],
-        message: record.message ?? existing.message,
-        ...(extra.admin_notes ? { admin_notes: extra.admin_notes } : {}),
-      },
-    });
-    return { alreadyRegistered: true };
-  }
-
-  await db.waitlistEntry.create({
-    data: {
-      ...record,
-      source: extra.source ?? data.source,
-      status: extra.status ?? 'NEW',
-      admin_notes: extra.admin_notes ?? null,
-    },
-  });
-  return { alreadyRegistered: false };
-}
+const ALREADY_ON_LIST = 'Je staat al op de lijst.';
 
 function refreshViews() {
+  revalidatePath('/waitlist');
   revalidatePath('/wachtlijst-beheer');
   revalidatePath('/admin/waitlist');
 }
@@ -127,11 +108,11 @@ function refreshViews() {
 /** Public sign-up from /waitlist. */
 export async function joinWaitlistAction(
   input: WaitlistInput
-): Promise<ActionResult<{ alreadyRegistered: boolean }>> {
+): Promise<ActionResult<SignupResult>> {
   // A filled honeypot gets a silent "success" so bots learn nothing.
-  if (input?.hp_field) return ok({ alreadyRegistered: false });
+  if (input?.hp_field) return ok({ earlybird: false, position: null, code: null });
 
-  const parsed = entrySchema.safeParse(input);
+  const parsed = publicSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
 
   // Generous enough for several sign-ups on one shared network (a fair, an
@@ -140,10 +121,14 @@ export async function joinWaitlistAction(
   if (!limit.allowed) return fail(TOO_MANY_REQUESTS);
 
   try {
-    const result = await saveEntry(parsed.data);
+    const result = await createWaitlistEntry({
+      ...toRecord(parsed.data),
+      consent_at: new Date(),
+    });
     refreshViews();
     return ok(result);
   } catch (error) {
+    if (error instanceof DuplicateEmailError) return fail(ALREADY_ON_LIST);
     console.error('[waitlist] join failed', error);
     return fail(GENERIC_ERROR);
   }
@@ -226,27 +211,43 @@ const manualSchema = z.object({
 /** Add someone yourself, e.g. a provider you spoke to at a fair. */
 export async function addWaitlistEntryAction(
   input: z.input<typeof entrySchema> & z.input<typeof manualSchema>
-): Promise<ActionResult<{ alreadyRegistered: boolean }>> {
+): Promise<ActionResult<SignupResult>> {
   if (!(await canManageWaitlist())) return fail(NOT_ALLOWED);
   const parsed = entrySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const extra = manualSchema.safeParse(input);
   if (!extra.success) return invalid(extra.error);
   try {
-    const result = await saveEntry(parsed.data, {
-      source: parsed.data.source ?? 'handmatig',
+    const record = toRecord(parsed.data);
+    const result = await createWaitlistEntry({
+      ...record,
+      source: record.source ?? 'handmatig',
       status: extra.data.status,
       admin_notes: extra.data.admin_notes,
     });
     refreshViews();
     return ok(
       result,
-      result.alreadyRegistered
-        ? 'Dit e-mailadres stond al op de lijst; de gegevens zijn bijgewerkt.'
+      result.earlybird
+        ? `Toegevoegd als founding partner #${result.position}, code ${result.code}.`
         : 'Toegevoegd aan de wachtlijst.'
     );
   } catch (error) {
+    if (error instanceof DuplicateEmailError) return fail('Dit e-mailadres staat al op de lijst.');
     console.error('[waitlist] manual add failed', error);
     return fail(GENERIC_ERROR);
+  }
+}
+
+/** Make a backup right now (the daily one runs automatically). */
+export async function backupWaitlistNowAction(): Promise<ActionResult> {
+  if (!(await canManageWaitlist())) return fail(NOT_ALLOWED);
+  try {
+    const result = await backupWaitlist({ force: true });
+    refreshViews();
+    return ok(undefined, `Back-up gemaakt (${result.entryCount} aanmeldingen).`);
+  } catch (error) {
+    console.error('[waitlist] manual backup failed', error);
+    return fail('Back-up maken is mislukt.');
   }
 }

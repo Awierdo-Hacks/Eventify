@@ -4,6 +4,8 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import {
+  Archive,
+  Award,
   Briefcase,
   Check,
   Copy,
@@ -45,14 +47,17 @@ import { useAction } from '@/hooks/use-action';
 import { cn } from '@/lib/utils';
 import {
   addWaitlistEntryAction,
+  backupWaitlistNowAction,
   deleteWaitlistEntryAction,
   updateWaitlistEntryAction,
   waitlistLogoutAction,
 } from '@/features/waitlist/actions';
 import {
+  EARLYBIRD_LIMIT,
   WAITLIST_CATEGORIES,
   WAITLIST_STATUSES,
   statusMeta,
+  type WaitlistBackupView,
   type WaitlistEntryView,
   type WaitlistStatus,
   type WaitlistType,
@@ -61,12 +66,15 @@ import {
 const CATEGORY_LABEL = new Map(WAITLIST_CATEGORIES.map((c) => [c.value, c.label]));
 const categoryLabel = (value: string) => CATEGORY_LABEL.get(value) ?? value;
 
-type TypeFilter = 'ALL' | WaitlistType;
+type TypeFilter = 'ALL' | 'EARLYBIRD' | WaitlistType;
 
 const dateFormat = new Intl.DateTimeFormat('nl-BE', {
   day: 'numeric',
   month: 'short',
   year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Brussels',
 });
 
 function websiteHref(value: string) {
@@ -85,11 +93,16 @@ function whatsappHref(phone: string) {
 
 interface WaitlistDashboardProps {
   entries: WaitlistEntryView[];
+  backups?: WaitlistBackupView[];
   /** Shows a log-out button for the separate waitlist account. */
   standalone?: boolean;
 }
 
-function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashboardProps) {
+function WaitlistDashboard({
+  entries: serverEntries,
+  backups = [],
+  standalone,
+}: WaitlistDashboardProps) {
   const router = useRouter();
   // Local copy for instant feedback; replaced whenever the server sends fresh data.
   const [entries, setEntries] = React.useState(serverEntries);
@@ -113,6 +126,7 @@ function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashb
   const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
   const lastWeek = entries.filter((entry) => Date.parse(entry.created_at) >= weekAgo).length;
   const onboarded = providers.filter((entry) => entry.status === 'ONBOARDED').length;
+  const earlybirds = entries.filter((entry) => entry.earlybird).length;
 
   const statusCounts = new Map<string, number>();
   for (const entry of entries)
@@ -127,7 +141,12 @@ function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashb
 
   const needle = query.trim().toLowerCase();
   const filtered = entries.filter((entry) => {
-    if (typeFilter !== 'ALL' && entry.type !== typeFilter) return false;
+    if (
+      typeFilter === 'EARLYBIRD'
+        ? !entry.earlybird
+        : typeFilter !== 'ALL' && entry.type !== typeFilter
+    )
+      return false;
     if (statusFilter !== 'ALL' && entry.status !== statusFilter) return false;
     if (categoryFilter !== 'ALL' && !entry.categories.includes(categoryFilter)) return false;
     if (!needle) return true;
@@ -140,6 +159,7 @@ function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashb
       entry.website,
       entry.message,
       entry.admin_notes,
+      entry.earlybird_code,
     ].some((value) => value?.toLowerCase().includes(needle));
   });
   const filtersActive =
@@ -231,14 +251,19 @@ function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashb
         </div>
       </header>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-6">
         <StatCard label="Totaal" value={entries.length} icon={ListChecks} />
-        <StatCard label="Dienstverleners" value={providers.length} icon={Briefcase} highlight />
+        <StatCard label="Dienstverleners" value={providers.length} icon={Briefcase} />
+        <StatCard
+          label="Founding partners"
+          value={`${earlybirds}/${EARLYBIRD_LIMIT}`}
+          icon={Award}
+          hint={`Nog ${Math.max(0, EARLYBIRD_LIMIT - earlybirds)} vrij`}
+          highlight
+        />
         <StatCard label="Klanten" value={customers} icon={PartyPopper} />
         <StatCard label="Laatste 7 dagen" value={lastWeek} icon={TrendingUp} />
-        <div className="col-span-2 lg:col-span-1">
-          <StatCard label="Aangesloten" value={onboarded} icon={UserCheck} />
-        </div>
+        <StatCard label="Aangesloten" value={onboarded} icon={UserCheck} />
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
@@ -349,6 +374,7 @@ function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashb
               [
                 ['ALL', 'Alle'],
                 ['PROVIDER', 'Dienstverleners'],
+                ['EARLYBIRD', 'Earlybird'],
                 ['CUSTOMER', 'Klanten'],
               ] as const
             ).map(([value, label]) => (
@@ -440,6 +466,8 @@ function WaitlistDashboard({ entries: serverEntries, standalone }: WaitlistDashb
         )}
       </div>
 
+      {!presentation && <BackupPanel backups={backups} />}
+
       <AddEntryDialog open={adding} onOpenChange={setAdding} />
     </div>
   );
@@ -502,6 +530,22 @@ function EntryCard({
             <Badge tone={isProvider ? 'brand' : 'neutral'}>
               {isProvider ? 'Dienstverlener' : 'Klant'}
             </Badge>
+            {entry.earlybird && (
+              <Badge tone="success">
+                <Award aria-hidden /> Founding partner #{entry.earlybird_position}
+              </Badge>
+            )}
+            {entry.earlybird_code && (
+              <span
+                className={cn(
+                  'rounded-md bg-ink-100 px-2 py-0.5 font-mono text-xs font-bold tracking-widest text-ink-800',
+                  hidden
+                )}
+                title="Earlybird-code"
+              >
+                {entry.earlybird_code}
+              </span>
+            )}
             {presentation && <Badge tone={status.tone}>{status.label}</Badge>}
           </div>
           {isProvider && entry.company_name && <p className="text-sm text-ink-600">{entry.name}</p>}
@@ -658,13 +702,78 @@ function EntryCard({
         open={confirming}
         onOpenChange={setConfirming}
         title="Aanmelding verwijderen?"
-        description={`${entry.company_name || entry.name} wordt definitief van de wachtlijst verwijderd.`}
+        description={
+          entry.earlybird
+            ? `${entry.company_name || entry.name} wordt definitief verwijderd. Earlybird-plaats #${entry.earlybird_position} komt dan weer vrij; de code ${entry.earlybird_code} wordt nooit opnieuw uitgegeven.`
+            : `${entry.company_name || entry.name} wordt definitief van de wachtlijst verwijderd.`
+        }
         confirmLabel="Verwijderen"
         tone="danger"
         pending={remove.pending}
         onConfirm={() => remove.run({ id: entry.id })}
       />
     </article>
+  );
+}
+
+function BackupPanel({ backups }: { backups: WaitlistBackupView[] }) {
+  const backup = useAction(backupWaitlistNowAction);
+  const latest = backups[0];
+  return (
+    <section
+      className="mt-8 rounded-xl border border-ink-200 bg-surface p-5 shadow-xs sm:p-6"
+      aria-labelledby="backups-title"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="backups-title" className="flex items-center gap-2 font-bold text-ink-950">
+            <Archive className="size-4 text-ink-500" aria-hidden /> Back-ups
+          </h2>
+          <p className="mt-1 text-sm text-ink-600">
+            Elke nacht wordt automatisch een volledige kopie van de wachtlijst bewaard (90 dagen).
+            {latest
+              ? ` Laatste: ${dateFormat.format(new Date(latest.created_at))}.`
+              : ' Er is nog geen back-up.'}
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => backup.run(undefined)}
+          loading={backup.pending}
+        >
+          Nu back-up maken
+        </Button>
+      </div>
+      {backups.length > 0 && (
+        <ul className="mt-4 divide-y divide-ink-100 text-sm">
+          {backups.map((item) => (
+            <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+              <span className="text-ink-700">
+                {dateFormat.format(new Date(item.created_at))} · {item.entry_count} aanmeldingen
+                {item.offsite && <span className="text-ink-500"> · ook extern bewaard</span>}
+              </span>
+              <span className="flex gap-3">
+                <a
+                  href={`/api/admin/waitlist/backups/${item.id}`}
+                  className="font-semibold text-brand-700 hover:underline"
+                  download
+                >
+                  Excel
+                </a>
+                <a
+                  href={`/api/admin/waitlist/backups/${item.id}?format=json`}
+                  className="font-semibold text-brand-700 hover:underline"
+                  download
+                >
+                  JSON
+                </a>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 

@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Bell, CalendarCheck, Gift, Handshake, Lock, MessageSquare, Rocket } from 'lucide-react';
+import { EarlybirdOffer } from '@/features/waitlist/earlybird-offer';
+import { getEarlybirdSpotsLeft } from '@/features/waitlist/signup';
 import { WaitlistForm } from '@/features/waitlist/waitlist-form';
 
 export const metadata: Metadata = {
@@ -67,9 +69,19 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Sea
   const source = (first(params.ref) ?? first(params.utm_source) ?? '').trim().slice(0, 80) || null;
   const forProviders = initialType === 'PROVIDER';
   const perks = forProviders ? PROVIDER_PERKS : PERKS;
+  // Live count from the database; if it cannot be read, simply leave the offer out.
+  const spotsLeft = await getEarlybirdSpotsLeft().catch((error) => {
+    console.error('[waitlist] earlybird count failed', error);
+    return 0;
+  });
 
   return (
     <div className="bg-hero-wash">
+      {spotsLeft > 0 && (
+        <div className="container-page pt-8 sm:pt-12">
+          <EarlybirdOffer spotsLeft={spotsLeft} />
+        </div>
+      )}
       {/* Phones: heading, form, then the benefits. Desktop: text left, form right. */}
       <div className="container-page grid gap-8 py-10 sm:py-16 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
         <div className="lg:col-start-1">
@@ -86,8 +98,16 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Sea
               : 'Eventiphy groeit stap voor stap. Laat je gegevens achter en we houden je op de hoogte.'}
           </p>
         </div>
-        <div className="rounded-2xl border border-ink-200 bg-surface p-5 shadow-md sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-          <WaitlistForm initialType={initialType} source={source} />
+        <div
+          id="inschrijven"
+          className="scroll-mt-24 rounded-2xl border border-ink-200 bg-surface p-5 shadow-md sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start"
+        >
+          <WaitlistForm
+            key={initialType ?? 'none'}
+            initialType={initialType}
+            source={source}
+            earlybirdOpen={spotsLeft > 0}
+          />
         </div>
         <div className="lg:col-start-1">
           <ul className="space-y-5">
