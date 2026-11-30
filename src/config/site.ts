@@ -34,12 +34,12 @@ export const site = {
   },
 
   contact: {
-    email: 'info@eventiphy.be',
+    email: 'eventiphy@gmail.com',
     /** Mailbox for privacy requests (access, erasure, …). */
-    privacyEmail: 'privacy@eventiphy.be',
+    privacyEmail: 'eventiphy@gmail.com',
     /** Mailbox for reports of illegal content (DSA contact point). */
-    legalEmail: 'legal@eventiphy.be',
-    supportEmail: 'support@eventiphy.be',
+    legalEmail: 'eventiphy@gmail.com',
+    supportEmail: 'eventiphy@gmail.com',
     phone: '+32 486 71 47 88',
     phoneHref: 'tel:+32486714788',
   },
