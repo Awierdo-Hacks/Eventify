@@ -1,35 +1,58 @@
 import { NextResponse } from 'next/server';
 import { categoryLabel } from '@/lib/catalog';
 import { db } from '@/lib/db';
-import { getCurrentUser } from '@/lib/session';
+import { canManageWaitlist } from '@/features/waitlist/access';
+import { statusMeta } from '@/features/waitlist/constants';
 
 /** Quote a CSV cell and defuse spreadsheet formulas (cells starting with = + - @). */
 function cell(value: string | null | undefined): string {
   let text = value ?? '';
+  // A phone number such as "+32 470 …" is written as a text formula, so Excel
+  // shows it exactly as typed (no stray apostrophe, no calculation).
+  if (/^\+[\d\s()./-]+$/.test(text)) return `"=""${text}"""`;
   if (/^[=+\-@\t\r]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-/** Waitlist as CSV that opens directly in Excel (admin only). */
+/** Waitlist as CSV that opens directly in Excel (waitlist account or admin). */
 export async function GET() {
-  const user = await getCurrentUser();
-  if (!user || user.role !== 'ADMIN')
+  if (!(await canManageWaitlist()))
     return NextResponse.json({ error: 'Geen toegang.' }, { status: 403 });
 
   const entries = await db.waitlistEntry.findMany({ orderBy: { created_at: 'desc' } });
   const rows = [
-    ['Naam', 'Type', 'E-mail', 'Telefoon', 'Diensten', 'Bericht', 'Aangemeld op']
+    [
+      'Aangemeld op',
+      'Type',
+      'Bedrijf',
+      'Naam',
+      'E-mail',
+      'Telefoon',
+      'Gemeente',
+      'Website',
+      'Diensten',
+      'Status',
+      'Bericht',
+      'Notities',
+      'Bron',
+    ]
       .map(cell)
       .join(';'),
     ...entries.map((entry) =>
       [
-        entry.name,
+        entry.created_at.toISOString().slice(0, 10),
         entry.type === 'PROVIDER' ? 'Dienstverlener' : 'Klant',
+        entry.company_name,
+        entry.name,
         entry.email,
         entry.phone,
+        entry.city,
+        entry.website,
         entry.categories.map((category) => categoryLabel(category)).join(', '),
+        statusMeta(entry.status).label,
         entry.message,
-        entry.created_at.toISOString().slice(0, 10),
+        entry.admin_notes,
+        entry.source,
       ]
         .map(cell)
         .join(';')

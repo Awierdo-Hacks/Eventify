@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Bell, Gift, Rocket } from 'lucide-react';
+import { Bell, CalendarCheck, Gift, Handshake, MessageSquare, Rocket } from 'lucide-react';
 import { WaitlistForm } from '@/features/waitlist/waitlist-form';
 
 export const metadata: Metadata = {
@@ -27,23 +27,70 @@ const PERKS = [
   },
 ];
 
-export default function WaitlistPage() {
+const PROVIDER_PERKS = [
+  {
+    icon: Rocket,
+    title: 'Gevonden worden',
+    text: 'Klanten die een event plannen vinden je per dienst en regio.',
+  },
+  {
+    icon: MessageSquare,
+    title: 'Rechtstreeks aanvragen',
+    text: 'Je ontvangt offerteaanvragen zonder tussenpersoon.',
+  },
+  {
+    icon: CalendarCheck,
+    title: 'Agenda en beschikbaarheid',
+    text: 'Toon wanneer je vrij bent en vermijd dubbele boekingen.',
+  },
+  {
+    icon: Handshake,
+    title: 'Persoonlijke opstart',
+    text: 'We contacteren je zelf om je profiel samen klaar te zetten.',
+  },
+];
+
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+export default async function WaitlistPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const typeParam = first(params.type)?.toLowerCase();
+  const initialType =
+    typeParam && ['provider', 'dienstverlener', 'pro'].includes(typeParam)
+      ? 'PROVIDER'
+      : typeParam && ['customer', 'klant'].includes(typeParam)
+        ? 'CUSTOMER'
+        : null;
+  const source = (first(params.ref) ?? first(params.utm_source) ?? '').trim().slice(0, 80) || null;
+  const forProviders = initialType === 'PROVIDER';
+  const perks = forProviders ? PROVIDER_PERKS : PERKS;
+
   return (
     <div className="bg-hero-wash">
-      <div className="container-page grid gap-12 py-12 sm:py-16 lg:grid-cols-2 lg:gap-16">
-        <div>
+      {/* Phones: heading, form, then the benefits. Desktop: text left, form right. */}
+      <div className="container-page grid gap-8 py-10 sm:py-16 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-8">
+        <div className="lg:col-start-1">
           <p className="text-sm font-bold uppercase tracking-wider text-brand-700">Wachtlijst</p>
           <h1 className="mt-2 text-4xl font-extrabold text-ink-950 sm:text-5xl">
-            Hoor het als{' '}
+            {forProviders ? 'Laat klanten je' : 'Hoor het als'}{' '}
             <span className="text-brand-gradient pr-1 font-serif font-normal italic tracking-normal">
-              eerste
+              {forProviders ? 'vinden' : 'eerste'}
             </span>
           </h1>
           <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-600">
-            Eventiphy groeit stap voor stap. Laat je gegevens achter en we houden je op de hoogte.
+            {forProviders
+              ? 'Schrijf je zaak gratis in. We nemen contact op en zetten je profiel samen met jou klaar.'
+              : 'Eventiphy groeit stap voor stap. Laat je gegevens achter en we houden je op de hoogte.'}
           </p>
-          <ul className="mt-8 space-y-5">
-            {PERKS.map((perk) => (
+        </div>
+        <div className="rounded-2xl border border-ink-200 bg-surface p-5 shadow-md sm:p-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <WaitlistForm initialType={initialType} source={source} />
+        </div>
+        <div className="lg:col-start-1">
+          <ul className="space-y-5">
+            {perks.map((perk) => (
               <li key={perk.title} className="flex gap-4">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-surface text-brand-700 shadow-xs ring-1 ring-ink-200">
                   <perk.icon className="size-5" aria-hidden />
@@ -55,9 +102,6 @@ export default function WaitlistPage() {
               </li>
             ))}
           </ul>
-        </div>
-        <div className="rounded-2xl border border-ink-200 bg-surface p-5 shadow-md sm:p-8">
-          <WaitlistForm />
         </div>
       </div>
     </div>
