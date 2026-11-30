@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Briefcase, PartyPopper } from 'lucide-react';
+import { Briefcase, FlaskConical, PartyPopper } from 'lucide-react';
 import {
   CustomerRegisterForm,
   ProviderRegisterForm,
@@ -40,6 +40,21 @@ export default async function RegisterPage({
 
   return (
     <>
+      <div
+        role="note"
+        className="mb-5 flex gap-3 rounded-xl border border-brand-200 bg-brand-50 p-4 text-sm leading-relaxed text-brand-900"
+      >
+        <FlaskConical className="mt-0.5 size-5 shrink-0 text-brand-700" aria-hidden />
+        <p>
+          <strong className="font-bold text-brand-800">Eventiphy is nog in testfase.</strong>{' '}
+          Functies kunnen nog veranderen, tijdelijk niet werken of fouten bevatten. Door een account
+          aan te maken, begrijp je dat het platform nog getest wordt. Lees ook onze{' '}
+          <Link href="/voorwaarden" className="font-semibold underline underline-offset-2">
+            voorwaarden
+          </Link>
+          .
+        </p>
+      </div>
       <h1 className="text-3xl font-extrabold text-ink-950">Maak je account aan</h1>
       <p className="mt-2 text-ink-600">Gratis en in een paar minuten geregeld.</p>
 

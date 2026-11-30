@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { Bell, CalendarCheck, Gift, Handshake, MessageSquare, Rocket } from 'lucide-react';
+import Link from 'next/link';
+import { Bell, CalendarCheck, Gift, Handshake, Lock, MessageSquare, Rocket } from 'lucide-react';
 import { WaitlistForm } from '@/features/waitlist/waitlist-form';
 
 export const metadata: Metadata = {
@@ -103,6 +104,17 @@ export default async function WaitlistPage({ searchParams }: { searchParams: Sea
             ))}
           </ul>
         </div>
+      </div>
+      {/* Discreet way in for the waitlist account. */}
+      <div className="container-page flex justify-end pb-6">
+        <Link
+          href="/wachtlijst-beheer"
+          rel="nofollow"
+          className="inline-flex items-center gap-1 rounded text-xs text-ink-400 transition-colors hover:text-ink-700"
+        >
+          <Lock className="size-3" aria-hidden />
+          Wachtlijst beheer
+        </Link>
       </div>
     </div>
   );
