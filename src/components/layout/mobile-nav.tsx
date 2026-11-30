@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { Dialog as DialogPrimitive } from 'radix-ui';
-import { Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Logo } from '@/components/ui/logo';
 import { logoutAction } from '@/features/auth/actions';
@@ -22,7 +22,7 @@ function MobileNav({ links, signedIn, dashboardHref }: MobileNavProps) {
   return (
     <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
       <DialogPrimitive.Trigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu openen">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Menu openen">
           <Menu aria-hidden />
         </Button>
       </DialogPrimitive.Trigger>
@@ -42,6 +42,22 @@ function MobileNav({ links, signedIn, dashboardHref }: MobileNavProps) {
             </DialogPrimitive.Close>
           </div>
           <nav aria-label="Hoofdmenu" className="flex-1 overflow-y-auto p-4">
+            <Link
+              href="/waitlist"
+              onClick={close}
+              className="mb-3 flex items-center gap-3 rounded-xl bg-brand-50 p-3 ring-1 ring-brand-200 hover:bg-brand-100"
+            >
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-brand-gradient text-white">
+                <Sparkles className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-bold text-ink-950">Wachtlijst</span>
+                <span className="block text-sm text-ink-600">
+                  Schrijf je in en hoor het als eerste
+                </span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-brand-700" aria-hidden />
+            </Link>
             <ul className="space-y-1">
               {links.map((link) => (
                 <li key={link.href}>

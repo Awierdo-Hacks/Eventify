@@ -709,7 +709,7 @@ function AddEntryDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => !add.pending && onOpenChange(next)}>
       <DialogContent size="lg">
-        <form ref={formRef} onSubmit={submit} noValidate>
+        <form ref={formRef} onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           <DialogHeader>
             <DialogTitle>Aanmelding toevoegen</DialogTitle>
             <DialogDescription>
