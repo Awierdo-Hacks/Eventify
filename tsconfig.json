@@ -23,6 +23,9 @@
       }
     ],
     "paths": {
+      "@/generated/prisma/client": [
+        "./generated/prisma/client/client.ts"
+      ],
       "@/*": [
         "./*"
       ],
